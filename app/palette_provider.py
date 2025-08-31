@@ -13,21 +13,8 @@ def hex_to_rgb(hex_color: str) -> list[int]:
 
 def get_vibe_colors(vibe: Vibe) -> list[str]:
     """Get vibe-specific color palettes."""
-    vibe_palettes = {
-        "genz": [
-            "#ff6b9d", "#45b7d1", "#96ceb4", "#feca57", "#ff9ff3",
-            "#54a0ff", "#5f27cd", "#00d2d3", "#ff9f43", "#10ac84"
-        ],
-        "steampunk": [
-            "#8b4513", "#daa520", "#2f1b14", "#cd853f", "#f4e4bc",
-            "#654321", "#b8860b", "#8b7355", "#daa520", "#f5deb3"
-        ],
-        "faux": [
-            "#d4a7a4", "#a8c4a2", "#c5b8a8", "#b8a8c5", "#e6d7c3",
-            "#c8a2c8", "#a8d8ea", "#aa96da", "#fcb1a6", "#ffd3a5"
-        ]
-    }
-    return vibe_palettes.get(vibe, vibe_palettes["genz"])
+    from app.config import settings
+    return settings.VIBE_PALETTES.get(vibe, settings.VIBE_PALETTES["genz"])
 
 def fetch_ai_palette(seed_palette: list[str], vibe: Vibe) -> list[str]:
     """Generate vibe-specific palette based on seed colors and vibe."""
@@ -49,10 +36,11 @@ def fetch_ai_palette(seed_palette: list[str], vibe: Vibe) -> list[str]:
             logging.info(f"Calling Colormind API with vibe: {vibe}, seeds: {seed_rgb}")
             
             # Make API call with timeout
+            from app.config import settings
             response = requests.post(
-                "http://colormind.io/api/",
+                settings.COLORMIND_API_URL,
                 json=payload,
-                timeout=10
+                timeout=settings.AI_API_TIMEOUT
             )
             response.raise_for_status()
             

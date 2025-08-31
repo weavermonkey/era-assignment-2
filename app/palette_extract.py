@@ -5,8 +5,9 @@ import logging
 
 def kmeans_palette(im: Image.Image, k: int = 5) -> list[str]:
     """Extract k dominant colors using KMeans clustering, return as hex strings."""
+    from app.config import settings
     # Resize image to reduce processing time
-    im_thumb = im.resize((200, 200), Image.Resampling.LANCZOS)
+    im_thumb = im.resize(settings.IMAGE_RESIZE_SIZE, Image.Resampling.LANCZOS)
     
     # Convert to RGB array
     img_array = np.array(im_thumb)

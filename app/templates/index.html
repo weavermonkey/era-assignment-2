@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Slide Color Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <main class="container">
+        <h1>Slide Color Assistant</h1>
+        
+        <form class="upload-form">
+            <input type="file" id="file" accept="image/png,image/jpeg" required>
+            
+            <section class="vibe-toggle">
+                <h2>Choose Your Vibe</h2>
+                <input type="hidden" id="vibe" name="vibe" value="genz"/>
+                <div class="vibe-cards">
+                    <article class="vibe-card selected" data-vibe="genz">
+                        <h3>Gen-Z</h3>
+                        <p>Bold and vibrant with high contrast</p>
+                        <div class="swatches">
+                            <div class="swatch" style="background: #ff6b9d;"></div>
+                            <div class="swatch" style="background: #45b7d1;"></div>
+                            <div class="swatch" style="background: #96ceb4;"></div>
+                            <div class="swatch" style="background: #feca57;"></div>
+                        </div>
+                    </article>
+                    <article class="vibe-card" data-vibe="steampunk">
+                        <h3>Steampunk</h3>
+                        <p>Rich browns and brass with vintage feel</p>
+                        <div class="swatches">
+                            <div class="swatch" style="background: #8b4513;"></div>
+                            <div class="swatch" style="background: #daa520;"></div>
+                            <div class="swatch" style="background: #2f1b14;"></div>
+                            <div class="swatch" style="background: #cd853f;"></div>
+                        </div>
+                    </article>
+                    <article class="vibe-card" data-vibe="faux">
+                        <h3>Faux</h3>
+                        <p>Muted pastels with sophisticated tone</p>
+                        <div class="swatches">
+                            <div class="swatch" style="background: #d4a7a4;"></div>
+                            <div class="swatch" style="background: #a8c4a2;"></div>
+                            <div class="swatch" style="background: #c5b8a8;"></div>
+                            <div class="swatch" style="background: #b8a8c5;"></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            
+            <div class="actions">
+                <button type="button" onclick="analyze()" class="btn-primary">Analyze (JSON)</button>
+                <button type="button" onclick="preview()" class="btn-secondary">Render Preview (PNG)</button>
+            </div>
+        </form>
+        
+        <section class="results">
+            <pre id="json" class="json-output"></pre>
+            <img id="img" class="preview-image" style="display:none;">
+        </section>
+    </main>
+    
+    <script>
+        // Card selection logic
+        document.querySelectorAll('.vibe-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.vibe-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                document.getElementById('vibe').value = card.dataset.vibe;
+            });
+        });
+        
+        async function analyze() {
+            const file = document.getElementById('file').files[0];
+            const vibe = document.getElementById('vibe').value;
+            if (!file) { alert('Please select a file'); return; }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('vibe', vibe);
+            
+            try {
+                const response = await fetch('/analyze', { method: 'POST', body: formData });
+                const data = await response.json();
+                document.getElementById('json').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('json').textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        async function preview() {
+            const file = document.getElementById('file').files[0];
+            const vibe = document.getElementById('vibe').value;
+            if (!file) { alert('Please select a file'); return; }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('vibe', vibe);
+            
+            try {
+                const response = await fetch('/preview', { method: 'POST', body: formData });
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const img = document.getElementById('img');
+                img.src = url;
+                img.style.display = 'block';
+            } catch (error) {
+                alert('Preview error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

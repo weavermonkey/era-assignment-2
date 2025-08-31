@@ -6,24 +6,8 @@ import os
 
 def get_best_font(size: int) -> ImageFont.FreeTypeFont:
     """Get the best available font for Amazon Linux EC2."""
-    font_paths = [
-        # Amazon Linux 2023 paths
-        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
-        # Amazon Linux 2 paths
-        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", 
-        "/usr/share/fonts/dejavu/DejaVuSans.ttf",
-        # Generic Linux paths
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/TTF/DejaVuSans.ttf",
-        # Liberation fonts (common on RHEL/CentOS/Amazon Linux)
-        "/usr/share/fonts/liberation/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
-        # Fallback - basic fonts that should exist
-        "/usr/share/fonts/default/Type1/n019003l.pfb",
-    ]
+    from app.config import settings
+    font_paths = settings.FONT_PATHS
     
     for font_path in font_paths:
         if os.path.exists(font_path):
@@ -41,8 +25,9 @@ def get_best_font(size: int) -> ImageFont.FreeTypeFont:
 def render_preview(base_img_bytes: bytes, bg_hex: str, accents: list[str]) -> bytes:
     """Render PNG preview optimized for Amazon Linux EC2. Return PNG bytes."""
     try:
-        # Create 1280x720 canvas
-        width, height = 1280, 720
+        from app.config import settings
+        # Create canvas using config dimensions
+        width, height = settings.PREVIEW_WIDTH, settings.PREVIEW_HEIGHT
         img = Image.new('RGB', (width, height), bg_hex)
         draw = ImageDraw.Draw(img)
         
@@ -188,7 +173,7 @@ def render_preview(base_img_bytes: bytes, bg_hex: str, accents: list[str]) -> by
         
         # Convert to bytes
         img_byte_arr = io.BytesIO()
-        img.save(img_byte_arr, format='PNG', quality=95)
+        img.save(img_byte_arr, format='PNG', quality=settings.PREVIEW_QUALITY)
         img_byte_arr.seek(0)
         
         logging.info(f"EC2-optimized preview rendered: bg={bg_hex}, accents={len(accents)}")
